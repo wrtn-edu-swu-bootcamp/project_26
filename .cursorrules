@@ -1,0 +1,871 @@
+# YT Balance - YouTube 정보편식 분석 서비스
+
+## 프로젝트 개요
+
+YouTube 시청 기록을 3축(주제/관점/유형)으로 분석하여 정보 편식도를 시각화하는 웹 서비스입니다.
+
+**핵심 기능**:
+- YouTube URL 30개 입력 → 메타데이터 자동 수집
+- Gemini AI 자동 분석 (85-90% 정확도)
+- 게이미피케이션 (균형 점수, 시청 성향 타입, 배지)
+- 인터랙티브 차트 (레이더/도넛/막대)
+- SNS 공유 기능
+
+**기술 스택**:
+- Framework: Next.js 16 (App Router, Turbopack)
+- Language: React 19, TypeScript 5.7+
+- Styling: Tailwind CSS 4.1+
+- State: Zustand 4.5+, TanStack Query 5.x
+- Charts: Recharts 3.6+
+- APIs: Gemini 2.5 Flash, YouTube Data API v3
+- Deploy: Vercel
+
+---
+
+## 1. TypeScript 규칙
+
+### 기본 설정
+- **strict mode 필수**: `"strict": true` 사용
+- **any 금지**: `@typescript-eslint/no-explicit-any` 에러로 설정
+- **unknown 사용**: catch 블록, 외부 입력은 `unknown`으로 시작 후 narrowing
+- **null 체크**: `strictNullChecks` 활성화
+
+### 타입 정의 위치
+```typescript
+// 파일 구조
+types/
+  ├── video.ts        // VideoMetadata, VideoAnalysis
+  ├── analysis.ts     // AnalysisResult, Distribution
+  ├── api.ts          // API 요청/응답 타입
+  └── chart.ts        // 차트 데이터 타입
+
+// 컴포넌트 props는 인라인 정의
+interface ButtonProps {
+  onClick: () => void;
+  disabled?: boolean;
+}
+```
+
+### 핵심 타입
+```typescript
+// 3축 분석
+type Topic = 'entertainment' | 'knowledge' | 'selfDevelopment';
+type Perspective = 'positive' | 'critical' | 'neutral';
+type ContentType = 'shortForm' | 'longForm';
+
+// 시청 성향 8가지
+type ViewingType = 'balanced-explorer' | 'knowledge-seeker' | 
+  'stimulus-addict' | 'motivation-collector' | 'critical-analyst' |
+  'healing-seeker' | 'info-collector' | 'balance-seeker';
+
+// 배지 6가지
+type Badge = 'first-analysis' | 'balance-master' | 'diversity-master' |
+  'deep-researcher' | 'critical-thinker' | 'growth-mindset';
+```
+
+---
+
+## 2. Next.js 16 & React 19 패턴
+
+### App Router 구조
+```
+app/
+  ├── layout.tsx          # 루트 레이아웃 (폰트, Provider)
+  ├── page.tsx            # 랜딩 페이지 (SSG)
+  ├── globals.css         # Tailwind + 글로벌 스타일
+  ├── input/page.tsx      # 입력 페이지 (CSR)
+  ├── loading/page.tsx    # 로딩 페이지 (CSR)
+  ├── result/page.tsx     # 결과 페이지 (CSR)
+  └── api/
+      ├── youtube/route.ts   # YouTube API 프록시
+      └── analyze/route.ts   # Gemini 분석
+```
+
+### 서버/클라이언트 컴포넌트 분리
+**서버 컴포넌트 (기본)**:
+- 랜딩 페이지 섹션 (HeroSection, FeaturesSection)
+- 정적 콘텐츠, 레이아웃
+- SEO가 중요한 요소
+
+**클라이언트 컴포넌트 (`"use client"`)**:
+- 입력 필드, 폼, 버튼 (이벤트 핸들러)
+- 차트 (Recharts)
+- 모달, 토스트
+- Zustand/TanStack Query 사용하는 컴포넌트
+
+### 캐싱 규칙
+```typescript
+// Next.js 16: opt-in 캐싱 (use cache 지시어)
+'use cache';
+
+export async function getCachedData() {
+  // 캐시됨
+}
+
+// API Route에서 재검증
+export const revalidate = 3600; // 1시간
+```
+
+### 데이터 페칭
+- **YouTube API**: TanStack Query의 `useMutation` 사용 (실시간 데이터)
+- **분석 결과**: Zustand store에 저장, localStorage persist
+- **에러 처리**: try-catch + 사용자 친화적 메시지
+
+---
+
+## 3. 컴포넌트 아키텍처
+
+### 폴더 구조
+```
+components/
+  ├── landing/          # 랜딩 페이지
+  ├── input/            # 입력 관련
+  │   ├── URLInputField.tsx
+  │   ├── VideoListItem.tsx
+  │   └── ProgressIndicator.tsx
+  ├── result/
+  │   ├── Gamification/    # 게이미피케이션
+  │   ├── Charts/          # 차트 (RadarChart, DonutChart, BarChart)
+  │   ├── NutritionTable.tsx
+  │   ├── InsightCard.tsx
+  │   └── KeywordSuggestions.tsx
+  └── shared/           # 공통 UI
+      ├── Button.tsx
+      ├── Card.tsx
+      ├── Modal.tsx
+      └── Input.tsx
+```
+
+### 네이밍 규칙
+- **컴포넌트**: PascalCase (`Button.tsx`, `URLInputField.tsx`)
+- **Hooks**: camelCase, `use` 접두사 (`useYouTubeMetadata.ts`)
+- **유틸리티**: camelCase (`youtube.ts`, `calculations.ts`)
+- **상수**: UPPER_SNAKE_CASE (파일 내부)
+- **API Routes**: `route.ts` (Next.js 규약)
+
+### 컴포넌트 패턴
+```typescript
+// 좋은 예: 명확한 props 타입, 단일 책임
+interface URLInputFieldProps {
+  onSubmit: (videoId: string) => Promise<void>;
+  isLoading: boolean;
+}
+
+export function URLInputField({ onSubmit, isLoading }: URLInputFieldProps) {
+  // 구현
+}
+
+// 나쁜 예: props 타입 없음, any 사용
+export function URLInputField(props: any) {
+  // 금지
+}
+```
+
+---
+
+## 4. 상태 관리
+
+### Zustand Store 패턴
+```typescript
+// store/analysisStore.ts
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+interface AnalysisStore {
+  videos: VideoMetadata[];
+  analysisResult: AnalysisResult | null;
+  
+  addVideo: (video: VideoMetadata) => void;
+  setAnalysisResult: (result: AnalysisResult) => void;
+  resetStore: () => void;
+}
+
+export const useAnalysisStore = create<AnalysisStore>()(
+  persist(
+    (set) => ({
+      videos: [],
+      analysisResult: null,
+      
+      addVideo: (video) =>
+        set((state) => ({ videos: [...state.videos, video] })),
+      
+      setAnalysisResult: (result) => set({ analysisResult: result }),
+      
+      resetStore: () => set({ videos: [], analysisResult: null }),
+    }),
+    {
+      name: 'yt-balance-analysis',
+      partialize: (state) => ({ videos: state.videos }), // 필요한 것만 persist
+    }
+  )
+);
+```
+
+### TanStack Query 패턴
+```typescript
+// hooks/useYouTubeMetadata.ts
+export function useYouTubeMetadata() {
+  return useMutation({
+    mutationFn: async (videoId: string) => {
+      const response = await fetch('/api/youtube', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videoId }),
+      });
+      
+      if (!response.ok) throw new Error('Failed to fetch');
+      return response.json();
+    },
+    onError: (error) => {
+      // 에러 처리 로직
+    },
+  });
+}
+```
+
+---
+
+## 5. API 통합
+
+### YouTube Data API
+**규칙**:
+- API 키는 서버사이드 환경 변수 (`YOUTUBE_API_KEY`)
+- 클라이언트에서 직접 호출 금지
+- `/api/youtube` Route Handler를 통해 프록시
+
+**URL 파싱**:
+```typescript
+// lib/youtube.ts
+export function extractVideoId(url: string): string | null {
+  // 지원 형식:
+  // - https://youtube.com/watch?v=VIDEO_ID
+  // - https://youtu.be/VIDEO_ID
+  // - https://m.youtube.com/watch?v=VIDEO_ID
+  
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+    /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /(?:m\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+  
+  return null;
+}
+```
+
+**메타데이터 수집**:
+```typescript
+// 필수 필드: title, description (500자), channelTitle, 
+// categoryId, tags, duration, thumbnailUrl
+const response = await youtube.videos.list({
+  part: ['snippet', 'contentDetails'],
+  id: [videoId],
+});
+```
+
+### Gemini API
+**규칙**:
+- API 키는 서버사이드 환경 변수 (`GEMINI_API_KEY`)
+- 30개 영상을 한 번에 분석 (배치 처리로 비용 절감)
+- JSON Schema 응답 모드 사용
+
+**프롬프트 구조**:
+```typescript
+const prompt = `
+영상 정보를 분석하여 3가지 기준으로 분류:
+
+1. 주제 (topic): entertainment | knowledge | selfDevelopment
+2. 관점 (perspective): positive | critical | neutral  
+3. 유형 (type): shortForm | longForm (10분 기준)
+
+중요: description을 우선 분석하고, 클릭베이트 제목에 속지 마세요.
+
+JSON 형식으로만 답변: {"topic": "...", "perspective": "...", "type": "..."}
+`;
+```
+
+### 에러 처리
+```typescript
+// API Route 에러 코드
+type ErrorCode = 
+  | 'VALIDATION_ERROR'      // 400
+  | 'VIDEO_NOT_FOUND'       // 404  
+  | 'API_QUOTA_EXCEEDED'    // 429
+  | 'GEMINI_API_ERROR'      // 503
+  | 'INTERNAL_ERROR';       // 500
+
+// 에러 응답 구조
+interface APIError {
+  success: false;
+  error: {
+    code: ErrorCode;
+    message: string;
+  };
+}
+```
+
+### 입력 검증 (Zod)
+```typescript
+// lib/validators.ts
+import { z } from 'zod';
+
+export const YouTubeRequestSchema = z.object({
+  videoId: z.string()
+    .length(11)
+    .regex(/^[a-zA-Z0-9_-]+$/, 'Invalid video ID'),
+});
+
+export const AnalyzeRequestSchema = z.object({
+  videos: z.array(VideoMetadataSchema).min(10).max(30),
+});
+
+// API에서 사용
+const validatedData = YouTubeRequestSchema.parse(body);
+```
+
+---
+
+## 6. Tailwind CSS & 디자인 시스템
+
+### 색상 팔레트 (지브리 감성)
+```typescript
+// tailwind.config.ts
+theme: {
+  extend: {
+    colors: {
+      'forest-green': '#6BA96C',      // Primary
+      'leaf-green': '#A8D5A7',        // Secondary
+      'deep-forest': '#4A7C4E',       // Dark accent
+      'sky-blue': '#87CEEB',          // 지식/정보
+      'sunset-orange': '#F4A460',     // 엔터테인먼트
+      'earth-brown': '#D4A574',       // 자기계발
+      'cream-yellow': '#F4E5C2',      // Warning
+      'cream-white': '#FFF8F0',       // Background
+      'soft-gray': '#E8E8E0',         // Border
+      'warm-black': '#3A3A35',        // Text
+      'mist-gray': '#9B9B8F',         // Secondary text
+    },
+    fontFamily: {
+      sans: ['var(--font-pretendard)', 'system-ui'],
+      heading: ['var(--font-quicksand)', 'sans-serif'],
+      handwriting: ['var(--font-gaegu)', 'cursive'],
+    },
+  },
+}
+```
+
+### 컴포넌트 클래스 유틸리티
+```typescript
+// 클래스명 조합: clsx + tailwind-merge
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+// 사용 예시
+<Button className={cn('btn-primary', isDisabled && 'opacity-40')} />
+```
+
+### 사전 정의 클래스
+```css
+/* app/globals.css */
+@layer components {
+  .btn-primary {
+    @apply bg-forest-green text-cream-white px-8 py-3 rounded-2xl
+           font-medium shadow-card hover:bg-deep-forest hover:shadow-hover
+           transition-all duration-150 hover:-translate-y-0.5
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  
+  .card {
+    @apply bg-cream-white rounded-xl shadow-card p-6
+           hover:shadow-hover transition-shadow duration-300;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 rounded-2xl border-2 border-soft-gray
+           focus:border-forest-green focus:shadow-glow focus:outline-none
+           transition-all duration-200;
+  }
+}
+```
+
+### 디자인 원칙
+- **둥근 모서리**: `rounded-xl` (20px) 이상 사용
+- **부드러운 그림자**: `shadow-card` (0 4px 16px)
+- **자연스러운 애니메이션**: duration-150~300ms, ease-out
+- **충분한 여백**: 섹션 간 최소 48px (desktop) / 32px (mobile)
+
+---
+
+## 7. 차트 시각화 (Recharts)
+
+### 레이더 차트
+```typescript
+// components/result/Charts/RadarChart.tsx
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
+
+export function BalanceRadarChart({ data }: RadarChartProps) {
+  return (
+    <ResponsiveContainer width="100%" height={400}>
+      <RadarChart data={chartData}>
+        <PolarGrid stroke="#E8E8E0" />
+        <PolarAngleAxis dataKey="axis" />
+        <Radar
+          dataKey="value"
+          stroke="#6BA96C"
+          fill="#6BA96C"
+          fillOpacity={0.6}
+          animationDuration={800}
+        />
+      </RadarChart>
+    </ResponsiveContainer>
+  );
+}
+```
+
+### 도넛 차트
+```typescript
+// 3개 축별로 도넛 차트 사용
+// 색상: 엔터(#F4A460), 지식(#87CEEB), 자기계발(#6BA96C)
+<PieChart>
+  <Pie
+    data={data}
+    cx="50%"
+    cy="50%"
+    innerRadius={60}
+    outerRadius={80}
+    paddingAngle={2}
+    dataKey="value"
+  >
+    {data.map((entry, index) => (
+      <Cell key={`cell-${index}`} fill={COLORS[entry.name]} />
+    ))}
+  </Pie>
+</PieChart>
+```
+
+### 차트 전략
+- **하이브리드 방식**: 레이더 차트 1개 (종합) + 도넛 차트 3개 (상세) + 막대 그래프 (개별)
+- **애니메이션**: 800ms, ease-out
+- **반응형**: `ResponsiveContainer` 필수
+- **동적 import**: 차트는 `next/dynamic`으로 lazy load
+
+---
+
+## 8. 게이미피케이션 로직
+
+### 균형 점수 계산
+```typescript
+// lib/calculations.ts
+export function calculateBalanceScore(summary: AnalysisSummary): number {
+  // 주제별 균형도 (표준편차 기반)
+  const topicBalance = 100 - (calculateStdDev([
+    summary.topic.entertainment,
+    summary.topic.knowledge,
+    summary.topic.selfDevelopment,
+  ]) * 3);
+  
+  // 관점별 균형도
+  const perspectiveBalance = 100 - (calculateStdDev([
+    summary.perspective.positive,
+    summary.perspective.critical,
+    summary.perspective.neutral,
+  ]) * 3);
+  
+  // 유형별 균형도 (50%가 이상적)
+  const typeBalance = 100 - Math.abs(50 - summary.type.shortForm);
+  
+  // 최종 점수 (0-100)
+  return Math.round((topicBalance + perspectiveBalance + typeBalance) / 3);
+}
+```
+
+### 시청 성향 타입 판정
+```typescript
+export function determineViewingType(summary: AnalysisSummary): ViewingType {
+  // 8가지 타입 중 조건에 맞는 것 반환
+  // 1. 균형잡힌 탐험가: 모든 축 20-40%
+  // 2. 지식 탐구자: 지식 60%+, 비판적 30%+, 롱폼 60%+
+  // 3. 자극 중독자: 엔터 70%+, 숏폼 70%+
+  // ... (기획서 9-4 참조)
+}
+```
+
+### 배지 조건
+```typescript
+const BADGE_CONDITIONS = {
+  'first-analysis': () => true,  // 항상 획득
+  'balance-master': (score: number) => score >= 80,
+  'diversity-master': (summary) => 
+    summary.topic.all(v => v >= 20 && v <= 40),
+  'deep-researcher': (summary) => 
+    summary.type.longForm >= 70,
+  'critical-thinker': (summary) => 
+    summary.perspective.critical >= 40,
+  'growth-mindset': (summary) => 
+    summary.topic.selfDevelopment >= 50,
+};
+```
+
+---
+
+## 9. 성능 최적화
+
+### 동적 import
+```typescript
+// 차트는 클라이언트 전용 + lazy load
+import dynamic from 'next/dynamic';
+
+const RadarChart = dynamic(
+  () => import('@/components/result/Charts/RadarChart'),
+  { ssr: false, loading: () => <ChartSkeleton /> }
+);
+```
+
+### 이미지 최적화
+```typescript
+import Image from 'next/image';
+
+<Image
+  src={video.thumbnailUrl}
+  alt={video.title}
+  width={120}
+  height={90}
+  loading="lazy"
+  className="rounded-lg"
+/>
+
+// next.config.ts에서 YouTube 썸네일 도메인 허용
+images: {
+  remotePatterns: [
+    { protocol: 'https', hostname: 'i.ytimg.com' },
+  ],
+}
+```
+
+### 번들 크기 최적화
+- Recharts: 사용하는 컴포넌트만 import (트리 쉐이킹)
+- lodash → lodash-es (개별 함수 import)
+- moment.js 사용 금지 → date-fns 사용
+
+---
+
+## 10. 보안
+
+### API 키 보호
+```bash
+# .env.local (절대 Git 커밋 금지)
+YOUTUBE_API_KEY=AIza...
+GEMINI_API_KEY=AIza...
+
+# 클라이언트 노출 금지 (NEXT_PUBLIC_ 접두사 없음)
+```
+
+### Rate Limiting
+```typescript
+// API Route에서 IP 기반 제한
+// 분당 30 requests per IP
+if (!checkRateLimit(ip, 30)) {
+  return NextResponse.json(
+    { error: 'Too many requests' },
+    { status: 429 }
+  );
+}
+```
+
+### 입력 검증
+- 모든 API 입력은 Zod로 검증
+- URL은 정규식으로 형식 체크
+- XSS 방어: React 기본 escaping 활용, `dangerouslySetInnerHTML` 금지
+
+---
+
+## 11. 접근성 (a11y)
+
+### 필수 사항
+- **색상 대비**: WCAG AA 기준 (4.5:1)
+- **키보드 네비게이션**: Tab, Enter, Esc 지원
+- **포커스 표시**: `focus:ring-2 focus:ring-forest-green`
+- **대체 텍스트**: 모든 이미지에 `alt` 속성
+- **ARIA 레이블**: 차트, 버튼에 `aria-label`
+
+### 차트 접근성
+```typescript
+<RadarChart aria-label="정보 영양소 균형 차트">
+  {/* 차트 내용 */}
+</RadarChart>
+
+// 또는 상세 데이터 테이블 함께 제공
+```
+
+### 모션 민감도
+```css
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+---
+
+## 12. 코드 스타일
+
+### 일반 규칙
+- **파일당 최대 300줄**: 넘으면 분리 고려
+- **함수당 최대 50줄**: 복잡한 로직은 헬퍼 함수로 분리
+- **조기 반환**: guard clause 패턴 사용
+- **주석**: "왜"를 설명, "무엇"은 코드로 표현
+
+### Import 순서
+```typescript
+// 1. React/Next.js
+import { useState } from 'react';
+import Image from 'next/image';
+
+// 2. 외부 라이브러리
+import { create } from 'zustand';
+import { z } from 'zod';
+
+// 3. 내부 컴포넌트
+import { Button } from '@/components/shared/Button';
+
+// 4. 유틸리티/타입
+import { extractVideoId } from '@/lib/youtube';
+import type { VideoMetadata } from '@/types/video';
+
+// 5. 스타일
+import '@/styles/custom.css';
+```
+
+### 함수 작성
+```typescript
+// 좋은 예: 명확한 타입, 조기 반환
+export function extractVideoId(url: string): string | null {
+  if (!url) return null;
+  
+  const patterns = [/* ... */];
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+  
+  return null;
+}
+
+// 나쁜 예: 중첩된 if, 타입 없음
+function extractVideoId(url) {
+  if (url) {
+    if (url.includes('youtube')) {
+      // 중첩 금지
+    }
+  }
+}
+```
+
+---
+
+## 13. 프로젝트 특화 규칙
+
+### URL 입력 처리
+- 3가지 URL 형식 지원 (youtube.com/watch, youtu.be, m.youtube.com)
+- 실시간 검증 + 에러 메시지
+- 중복 URL 자동 감지
+- 임시 저장 (localStorage)
+
+### 분석 데이터 구조
+```typescript
+interface VideoAnalysis {
+  videoId: string;
+  topic: Topic;
+  perspective: Perspective;
+  type: ContentType;
+  confidence: number;  // 0.0-1.0
+}
+
+interface AnalysisResult {
+  videos: VideoAnalysis[];
+  summary: {
+    topic: { entertainment: number; knowledge: number; selfDevelopment: number };
+    perspective: { positive: number; critical: number; neutral: number };
+    type: { shortForm: number; longForm: number };
+  };
+  gamification: {
+    balanceScore: number;      // 0-100
+    viewingType: ViewingType;  // 8가지 중 1개
+    badges: Badge[];           // 획득한 배지 목록
+    rank: string;              // "상위 30%"
+  };
+  insights: {
+    topic: string;
+    perspective: string;
+    type: string;
+  };
+  keywords: {
+    topic: string[];
+    perspective: string[];
+  };
+}
+```
+
+### 공유 이미지 생성
+```typescript
+// html2canvas로 결과 페이지 캡처
+import html2canvas from 'html2canvas';
+
+async function generateShareImage() {
+  const element = document.getElementById('result-card');
+  if (!element) return;
+  
+  const canvas = await html2canvas(element, {
+    backgroundColor: '#FFF8F0',
+    scale: 2, // Retina
+  });
+  
+  const dataUrl = canvas.toDataURL('image/png');
+  // 다운로드 또는 공유
+}
+```
+
+---
+
+## 14. 개발 워크플로우
+
+### 커밋 메시지
+```
+feat: YouTube URL 일괄 입력 기능 추가
+fix: Gemini API 타임아웃 에러 처리
+style: 레이더 차트 색상 팔레트 적용
+refactor: 균형 점수 계산 로직 개선
+docs: API 명세 문서 업데이트
+```
+
+### Git Hooks (Husky)
+```json
+// package.json
+"lint-staged": {
+  "*.{ts,tsx}": [
+    "eslint --fix",
+    "prettier --write"
+  ]
+}
+```
+
+### 환경 변수
+```bash
+# .env.local
+YOUTUBE_API_KEY=
+GEMINI_API_KEY=
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Vercel에서 Production/Preview/Development 각각 설정
+```
+
+---
+
+## 15. 테스트
+
+### 단위 테스트
+```typescript
+// __tests__/lib/youtube.test.ts
+describe('extractVideoId', () => {
+  it('should extract ID from youtube.com/watch URL', () => {
+    const url = 'https://youtube.com/watch?v=dQw4w9WgXcQ';
+    expect(extractVideoId(url)).toBe('dQw4w9WgXcQ');
+  });
+  
+  it('should return null for invalid URL', () => {
+    expect(extractVideoId('invalid')).toBeNull();
+  });
+});
+```
+
+### 테스트 범위
+- **필수**: 핵심 로직 (URL 파싱, 균형 점수 계산, 타입 판정)
+- **권장**: API Route, 컴포넌트 렌더링
+- **선택**: E2E 테스트 (Playwright)
+
+---
+
+## 16. 주의사항
+
+### API 비용 관리
+- **Gemini 무료 tier**: 하루 200 requests (일 6-7명만 가능)
+- **실제 운영**: 유료 tier 필요 ($0.001-0.002/사용자)
+- **최적화**: 30개 영상을 한 프롬프트로 배치 처리
+
+### 할당량 모니터링
+- YouTube API: 10,000 units/day (일 300명)
+- 할당량 90% 도달 시 알림 시스템
+- 캐싱 전략: 동일 영상 재조회 방지
+
+### 에러 복구
+- YouTube API 실패 → 건너뛰기 옵션
+- Gemini API 타임아웃 → 재시도 1회
+- 네트워크 오류 → 사용자 친화적 메시지
+
+---
+
+## 17. 금지 사항
+
+### 절대 하지 말 것
+❌ API 키를 클라이언트에 노출  
+❌ `any` 타입 사용  
+❌ `dangerouslySetInnerHTML` 사용  
+❌ 인라인 스타일 (Tailwind 사용)  
+❌ console.log (production 빌드에서 자동 제거되지만 개발 중에도 최소화)  
+❌ 직접 DOM 조작 (React 렌더링 사용)  
+❌ Class 컴포넌트 (함수형만 사용)  
+❌ 깊은 prop drilling (Zustand/Context 사용)  
+
+### 주의할 것
+⚠️ 너무 긴 컴포넌트 → 분리  
+⚠️ 과도한 useEffect → 필요성 재검토  
+⚠️ 중복 코드 → 유틸리티 함수화  
+⚠️ 불필요한 re-render → React.memo, useMemo 고려  
+⚠️ 동기 처리 → async/await 활용  
+
+---
+
+## 18. 개발 체크리스트
+
+**새 컴포넌트 추가 시**:
+- [ ] TypeScript 인터페이스 정의
+- [ ] Props 타입 명시
+- [ ] 서버/클라이언트 컴포넌트 분류 확인
+- [ ] 반응형 디자인 적용 (Tailwind)
+- [ ] 접근성 고려 (aria-label, alt)
+
+**API Route 추가 시**:
+- [ ] Zod 스키마로 입력 검증
+- [ ] 에러 처리 및 로깅
+- [ ] Rate limiting 적용
+- [ ] 환경 변수로 API 키 관리
+- [ ] 응답 타입 정의
+
+**배포 전**:
+- [ ] `npm run build` 성공
+- [ ] TypeScript 에러 없음 (`tsc --noEmit`)
+- [ ] ESLint 경고 없음 (`npm run lint`)
+- [ ] 환경 변수 Vercel 설정 완료
+- [ ] 모바일 반응형 테스트
+
+---
+
+## 19. 참고 자료
+
+- Next.js 16 문서: https://nextjs.org/docs
+- React 19 문서: https://react.dev
+- Gemini API: https://ai.google.dev/gemini-api/docs
+- YouTube Data API: https://developers.google.com/youtube/v3
+- Recharts: https://recharts.org
+- Tailwind CSS: https://tailwindcss.com
+- 프로젝트 문서: `docs/` 폴더 참조
