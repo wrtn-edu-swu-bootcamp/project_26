@@ -29,12 +29,16 @@ const config: Config = {
         'card': '0 4px 16px rgba(58, 58, 53, 0.08)',
         'hover': '0 8px 24px rgba(58, 58, 53, 0.12)',
         'glow': '0 0 0 4px rgba(107, 169, 108, 0.1)',
+        'soft': '0 2px 8px rgba(58, 58, 53, 0.05)',
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
         'slide-up': 'slideUp 0.4s ease-out',
         'wiggle': 'wiggle 0.5s ease-in-out',
         'bounce-slow': 'bounce 2s infinite',
+        'spin-slow': 'spin 2s linear infinite',
+        'fade-in-out': 'fadeInOut 2s ease-in-out infinite',
+        'pulse-subtle': 'pulseSubtle 2s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -49,6 +53,14 @@ const config: Config = {
           '0%, 100%': { transform: 'rotate(0deg)' },
           '25%': { transform: 'rotate(-2deg)' },
           '75%': { transform: 'rotate(2deg)' },
+        },
+        fadeInOut: {
+          '0%, 100%': { opacity: '0', transform: 'translateY(10px)' },
+          '20%, 80%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        pulseSubtle: {
+          '0%, 100%': { opacity: '0.3', transform: 'scale(1)' },
+          '50%': { opacity: '0.5', transform: 'scale(1.05)' },
         },
       },
     },

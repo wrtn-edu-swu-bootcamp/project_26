@@ -22,14 +22,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-sm font-medium text-warm-black mb-2"
+            className="block text-xs sm:text-sm font-medium text-warm-black mb-1.5 sm:mb-2"
           >
             {label}
           </label>
         )}
         <div className="relative">
           {leftIcon && (
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-mist-gray">
+            <div className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-mist-gray">
               {leftIcon}
             </div>
           )}
@@ -37,9 +37,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              'input-field',
-              leftIcon && 'pl-12',
-              rightIcon && 'pr-12',
+              'input-field text-sm sm:text-base h-12 sm:h-[52px]',
+              leftIcon && 'pl-10 sm:pl-12',
+              rightIcon && 'pr-10 sm:pr-12',
               error && 'border-red-500 focus:border-red-500 focus:shadow-none',
               className
             )}
@@ -48,18 +48,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 text-mist-gray">
+            <div className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-mist-gray">
               {rightIcon}
             </div>
           )}
         </div>
         {error && (
-          <p id={`${inputId}-error`} className="mt-2 text-sm text-red-500">
+          <p id={`${inputId}-error`} className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-red-500">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p className="mt-2 text-sm text-mist-gray">{hint}</p>
+          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-mist-gray">{hint}</p>
         )}
       </div>
     );

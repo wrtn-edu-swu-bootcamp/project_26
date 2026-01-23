@@ -56,7 +56,7 @@ export function URLInputField({
     try {
       await onSubmit(trimmedUrl);
       setUrl(''); // 성공 시 입력 필드 초기화
-    } catch (err) {
+    } catch {
       // onSubmit에서 에러 처리됨 (toast 등)
     } finally {
       setIsValidating(false);
@@ -75,9 +75,9 @@ export function URLInputField({
 
   return (
     <div className={cn('w-full', className)}>
-      <div className="flex gap-3">
+      <div className="flex gap-2 sm:gap-3">
         <div className="flex-1 relative">
-          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-mist-gray">
+          <div className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-mist-gray">
             <LinkIcon />
           </div>
           <input
@@ -88,7 +88,7 @@ export function URLInputField({
             placeholder="YouTube URL을 붙여넣어주세요"
             disabled={isDisabled}
             className={cn(
-              'input-field pl-12 pr-4',
+              'input-field pl-10 sm:pl-12 pr-4 text-sm sm:text-base h-12 sm:h-[52px]',
               error && 'border-red-500 focus:border-red-500',
               isDisabled && 'opacity-60 cursor-not-allowed'
             )}
@@ -105,20 +105,21 @@ export function URLInputField({
           onClick={handleSubmit}
           disabled={isDisabled || !url.trim()}
           isLoading={isSubmitting}
-          className="shrink-0"
+          className="shrink-0 px-4 sm:px-6"
+          size="md"
         >
           추가
         </Button>
       </div>
       
       {error && (
-        <p id="url-error" className="mt-2 text-sm text-red-500 flex items-center gap-1">
+        <p id="url-error" className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-red-500 flex items-center gap-1">
           <ErrorIcon />
           {error}
         </p>
       )}
       
-      <p className="mt-2 text-xs text-mist-gray">
+      <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-xs text-mist-gray">
         지원 형식: youtube.com/watch?v=..., youtu.be/..., m.youtube.com/watch?v=...
       </p>
     </div>

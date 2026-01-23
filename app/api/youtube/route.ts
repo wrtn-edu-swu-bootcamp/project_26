@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { google } from 'googleapis';
 import { YouTubeRequestSchema } from '@/lib/validators';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { VideoMetadata, APIResponse } from '@/types';
 
 // YouTube API 클라이언트 초기화
@@ -19,6 +20,30 @@ function getYouTubeClient() {
 
 export async function POST(request: NextRequest): Promise<NextResponse<APIResponse<VideoMetadata>>> {
   try {
+    // Rate limiting 체크
+    const clientIp = getClientIp(request);
+    const rateLimitResult = checkRateLimit(clientIp);
+    
+    if (!rateLimitResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: 'RATE_LIMIT_EXCEEDED',
+            message: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.',
+          },
+        },
+        { 
+          status: 429,
+          headers: {
+            'X-RateLimit-Limit': '10',
+            'X-RateLimit-Remaining': '0',
+            'X-RateLimit-Reset': new Date(rateLimitResult.resetTime).toISOString(),
+          },
+        }
+      );
+    }
+
     // 요청 본문 파싱
     const body = await request.json();
     

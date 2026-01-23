@@ -21,7 +21,7 @@ export function StepIndicator({ currentStep, className }: StepIndicatorProps) {
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
 
   return (
-    <div className={cn('flex items-center justify-center gap-2', className)}>
+    <div className={cn('flex items-center justify-center gap-1 sm:gap-2', className)}>
       {steps.map((step, index) => {
         const isCompleted = index < currentIndex;
         const isCurrent = index === currentIndex;
@@ -33,9 +33,9 @@ export function StepIndicator({ currentStep, className }: StepIndicatorProps) {
             <div className="flex flex-col items-center">
               <div
                 className={cn(
-                  'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all duration-300',
+                  'w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-all duration-300',
                   isCompleted && 'bg-forest-green text-cream-white',
-                  isCurrent && 'bg-forest-green text-cream-white ring-4 ring-forest-green/20',
+                  isCurrent && 'bg-forest-green text-cream-white ring-2 sm:ring-4 ring-forest-green/20',
                   isUpcoming && 'bg-soft-gray text-mist-gray'
                 )}
               >
@@ -47,7 +47,7 @@ export function StepIndicator({ currentStep, className }: StepIndicatorProps) {
               </div>
               <span
                 className={cn(
-                  'mt-2 text-xs font-medium transition-colors',
+                  'mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium transition-colors',
                   isCurrent ? 'text-forest-green' : 'text-mist-gray'
                 )}
               >
@@ -59,7 +59,7 @@ export function StepIndicator({ currentStep, className }: StepIndicatorProps) {
             {index < steps.length - 1 && (
               <div
                 className={cn(
-                  'w-12 sm:w-16 h-0.5 mx-2 transition-colors duration-300',
+                  'w-8 sm:w-12 md:w-16 h-0.5 mx-1 sm:mx-2 transition-colors duration-300',
                   index < currentIndex ? 'bg-forest-green' : 'bg-soft-gray'
                 )}
               />

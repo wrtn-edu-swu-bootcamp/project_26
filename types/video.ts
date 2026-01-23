@@ -14,12 +14,11 @@ export interface VideoMetadata {
   publishedAt: string;
 }
 
-export interface VideoAnalysis {
-  videoId: string;
+export interface VideoAnalysis extends VideoMetadata {
   topic: Topic;
   perspective: Perspective;
   type: ContentType;
-  confidence: number; // 0.0-1.0
+  confidence?: number; // 0.0-1.0 (optional)
 }
 
 export interface VideoWithAnalysis extends VideoMetadata {

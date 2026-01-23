@@ -24,32 +24,32 @@ export function SolutionSection() {
   ];
 
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 sm:py-16 md:py-20 lg:py-24">
       <div className="container-section">
-        <h2 className="section-title">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-warm-black text-center mb-4">
           YT Balance는
           <br className="sm:hidden" />
           <span className="text-forest-green"> 3가지 축</span>으로 분석합니다
         </h2>
-        <p className="section-subtitle">
+        <p className="text-base sm:text-lg text-mist-gray text-center mb-8 sm:mb-12">
           단순한 카테고리 분류를 넘어, 다각도로 시청 패턴을 분석해요
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto">
           {axes.map((axis, index) => (
             <div
               key={index}
-              className={`rounded-2xl p-6 border-2 ${axis.color} transition-transform hover:scale-105`}
+              className={`rounded-xl sm:rounded-2xl p-5 sm:p-6 border-2 ${axis.color} transition-transform hover:scale-105`}
             >
               <div
-                className={`w-16 h-16 ${axis.iconBg} rounded-2xl flex items-center justify-center text-3xl mb-4 mx-auto`}
+                className={`w-14 h-14 sm:w-16 sm:h-16 ${axis.iconBg} rounded-xl sm:rounded-2xl flex items-center justify-center text-2xl sm:text-3xl mb-3 sm:mb-4 mx-auto`}
               >
                 {axis.icon}
               </div>
-              <h3 className="text-xl font-bold text-warm-black text-center mb-2">
+              <h3 className="text-lg sm:text-xl font-bold text-warm-black text-center mb-1 sm:mb-2">
                 {axis.title}
               </h3>
-              <p className="text-mist-gray text-center text-sm">
+              <p className="text-mist-gray text-center text-xs sm:text-sm">
                 {axis.description}
               </p>
             </div>

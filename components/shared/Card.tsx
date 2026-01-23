@@ -20,9 +20,9 @@ const variantStyles = {
 
 const paddingStyles = {
   none: 'p-0',
-  sm: 'p-4',
-  md: 'p-6',
-  lg: 'p-8',
+  sm: 'p-3 sm:p-4',
+  md: 'p-4 sm:p-6',
+  lg: 'p-6 sm:p-8',
 };
 
 export function Card({
@@ -36,7 +36,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-xl transition-all duration-300',
+        'rounded-lg sm:rounded-xl transition-all duration-300',
         variantStyles[variant],
         paddingStyles[padding],
         hoverable && 'hover:shadow-hover hover:-translate-y-1 cursor-pointer',
@@ -56,7 +56,7 @@ interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
 
 export function CardHeader({ children, className, ...props }: CardHeaderProps) {
   return (
-    <div className={cn('mb-4', className)} {...props}>
+    <div className={cn('mb-3 sm:mb-4', className)} {...props}>
       {children}
     </div>
   );
@@ -76,7 +76,7 @@ export function CardTitle({
 }: CardTitleProps) {
   return (
     <Component
-      className={cn('text-xl font-bold text-warm-black', className)}
+      className={cn('text-lg sm:text-xl font-bold text-warm-black', className)}
       {...props}
     >
       {children}
@@ -95,7 +95,7 @@ export function CardDescription({
   ...props
 }: CardDescriptionProps) {
   return (
-    <p className={cn('text-mist-gray mt-1', className)} {...props}>
+    <p className={cn('text-xs sm:text-sm text-mist-gray mt-1', className)} {...props}>
       {children}
     </p>
   );
@@ -121,7 +121,7 @@ interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
 
 export function CardFooter({ children, className, ...props }: CardFooterProps) {
   return (
-    <div className={cn('mt-4 pt-4 border-t border-soft-gray', className)} {...props}>
+    <div className={cn('mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-soft-gray', className)} {...props}>
       {children}
     </div>
   );

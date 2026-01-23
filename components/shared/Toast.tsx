@@ -34,26 +34,29 @@ export function ToastContainer() {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"
+      className="fixed top-4 sm:bottom-4 sm:top-auto right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm sm:mx-0 mx-auto"
       aria-live="polite"
       aria-atomic="true"
+      style={{
+        top: 'max(1rem, env(safe-area-inset-top))',
+      }}
     >
       {toasts.map((toast) => (
         <div
           key={toast.id}
           className={cn(
-            'flex items-center gap-3 px-4 py-3 rounded-xl shadow-hover animate-slide-up',
+            'flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl shadow-hover animate-slide-up',
             toastStyles[toast.type].bg
           )}
           role="alert"
         >
-          <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-white/20 text-sm font-bold">
+          <span className="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full bg-white/20 text-xs sm:text-sm font-bold">
             {toastStyles[toast.type].icon}
           </span>
-          <p className="flex-1 text-sm">{toast.message}</p>
+          <p className="flex-1 text-xs sm:text-sm">{toast.message}</p>
           <button
             onClick={() => removeToast(toast.id)}
-            className="flex-shrink-0 p-1 hover:bg-white/20 rounded-full transition-colors"
+            className="flex-shrink-0 p-1 hover:bg-white/20 rounded-full transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
             aria-label="닫기"
           >
             <svg

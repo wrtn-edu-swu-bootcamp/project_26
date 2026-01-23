@@ -9,6 +9,7 @@ import type { AnalysisResult } from './analysis';
 export type ErrorCode = 
   | 'VALIDATION_ERROR'      // 400: 입력 검증 실패
   | 'VIDEO_NOT_FOUND'       // 404: 영상을 찾을 수 없음
+  | 'RATE_LIMIT_EXCEEDED'   // 429: Rate limit 초과
   | 'API_QUOTA_EXCEEDED'    // 429: API 할당량 초과
   | 'GEMINI_API_ERROR'      // 503: Gemini API 오류
   | 'YOUTUBE_API_ERROR'     // 503: YouTube API 오류

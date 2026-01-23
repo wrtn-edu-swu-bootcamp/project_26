@@ -41,12 +41,12 @@ export function ProgressBar({
   return (
     <div className={cn('w-full', className)}>
       {(showLabel || label) && (
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-sm text-mist-gray">
+        <div className="flex justify-between items-center mb-1.5 sm:mb-2">
+          <span className="text-xs sm:text-sm text-mist-gray">
             {label || `${Math.round(percentage)}%`}
           </span>
           {showLabel && label && (
-            <span className="text-sm font-medium text-warm-black">
+            <span className="text-xs sm:text-sm font-medium text-warm-black">
               {Math.round(percentage)}%
             </span>
           )}

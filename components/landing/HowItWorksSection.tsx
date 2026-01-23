@@ -24,18 +24,18 @@ export function HowItWorksSection() {
   ];
 
   return (
-    <section className="bg-soft-gray/30 py-16 md:py-24">
+    <section className="bg-soft-gray/30 py-12 sm:py-16 md:py-20 lg:py-24">
       <div className="container-section">
-        <h2 className="section-title">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-warm-black text-center mb-4">
           <span className="text-forest-green">3단계</span>로 간단하게
           <br className="sm:hidden" /> 분석받으세요
         </h2>
-        <p className="section-subtitle">
+        <p className="text-base sm:text-lg text-mist-gray text-center mb-8 sm:mb-12">
           복잡한 과정 없이 빠르게 시작할 수 있어요
         </p>
 
         <div className="max-w-4xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
             {steps.map((item, index) => (
               <div key={index} className="relative">
                 {/* 연결선 (데스크탑에서만) */}
@@ -45,31 +45,31 @@ export function HowItWorksSection() {
 
                 <div className="flex flex-col items-center text-center">
                   {/* 스텝 번호 */}
-                  <div className="relative mb-4">
-                    <div className="w-24 h-24 bg-cream-white rounded-full shadow-card flex items-center justify-center text-4xl">
+                  <div className="relative mb-3 sm:mb-4">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-cream-white rounded-full shadow-card flex items-center justify-center text-3xl sm:text-4xl">
                       {item.icon}
                     </div>
-                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-forest-green text-cream-white rounded-full flex items-center justify-center font-bold text-sm">
+                    <div className="absolute -top-1 sm:-top-2 -right-1 sm:-right-2 w-7 h-7 sm:w-8 sm:h-8 bg-forest-green text-cream-white rounded-full flex items-center justify-center font-bold text-xs sm:text-sm">
                       {item.step}
                     </div>
                   </div>
 
                   {/* 내용 */}
-                  <h3 className="text-xl font-bold text-warm-black mb-2">
+                  <h3 className="text-lg sm:text-xl font-bold text-warm-black mb-1 sm:mb-2">
                     {item.title}
                   </h3>
-                  <p className="text-warm-black mb-1">{item.description}</p>
-                  <p className="text-sm text-mist-gray">{item.detail}</p>
+                  <p className="text-sm sm:text-base text-warm-black mb-1">{item.description}</p>
+                  <p className="text-xs sm:text-sm text-mist-gray">{item.detail}</p>
                 </div>
               </div>
             ))}
           </div>
 
           {/* 소요 시간 */}
-          <div className="text-center mt-12">
-            <span className="inline-flex items-center gap-2 bg-cream-white px-6 py-3 rounded-full shadow-card text-mist-gray">
+          <div className="text-center mt-8 sm:mt-12">
+            <span className="inline-flex items-center gap-2 bg-cream-white px-4 sm:px-6 py-2 sm:py-3 rounded-full shadow-card text-xs sm:text-sm text-mist-gray">
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4 sm:w-5 sm:h-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

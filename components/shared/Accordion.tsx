@@ -92,17 +92,25 @@ export function AccordionItem({
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleToggle();
+    }
+  };
+
   return (
     <div className={cn('bg-cream-white', className)}>
       <button
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-soft-gray/30 transition-colors"
+        className="w-full flex items-center justify-between p-3 sm:p-4 text-left hover:bg-soft-gray/30 transition-colors min-h-[56px]"
         onClick={handleToggle}
+        onKeyDown={handleKeyDown}
         aria-expanded={isOpen}
       >
-        <span className="font-medium text-warm-black">{title}</span>
+        <span className="font-medium text-sm sm:text-base text-warm-black pr-2">{title}</span>
         <svg
           className={cn(
-            'w-5 h-5 text-mist-gray transition-transform duration-200',
+            'w-5 h-5 text-mist-gray transition-transform duration-200 flex-shrink-0',
             isOpen && 'rotate-180'
           )}
           fill="none"
@@ -119,11 +127,11 @@ export function AccordionItem({
       </button>
       <div
         className={cn(
-          'overflow-hidden transition-all duration-200',
+          'overflow-hidden transition-all duration-300',
           isOpen ? 'max-h-screen' : 'max-h-0'
         )}
       >
-        <div className="p-4 pt-0 text-mist-gray">{children}</div>
+        <div className="p-3 sm:p-4 pt-0 text-mist-gray text-sm sm:text-base">{children}</div>
       </div>
     </div>
   );

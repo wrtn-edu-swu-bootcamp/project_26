@@ -133,7 +133,7 @@ export default function InputPage() {
             <hr className="border-soft-gray mb-6" />
 
             {/* 영상 목록 */}
-            <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+            <div className="space-y-2 sm:space-y-3 max-h-[400px] sm:max-h-[500px] overflow-y-auto pr-1 sm:pr-2">
               {videos.length === 0 && pendingCount === 0 ? (
                 <EmptyState />
               ) : (
@@ -165,7 +165,12 @@ export default function InputPage() {
       </div>
 
       {/* 하단 고정 버튼 */}
-      <div className="sticky bottom-0 bg-cream-white border-t border-soft-gray py-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      <div 
+        className="sticky bottom-0 bg-cream-white border-t border-soft-gray py-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]"
+        style={{
+          paddingBottom: 'max(1rem, env(safe-area-inset-bottom))'
+        }}
+      >
         <div className="container-section py-0">
           <div className="flex items-center justify-between gap-4">
             <Link href="/">

@@ -29,7 +29,7 @@ export function VideoListItem({
   return (
     <div
       className={cn(
-        'flex items-center gap-4 p-3 bg-cream-white rounded-xl border border-soft-gray',
+        'flex items-center gap-3 sm:gap-4 p-2.5 sm:p-3 bg-cream-white rounded-xl border border-soft-gray',
         'hover:border-forest-green/30 hover:shadow-sm transition-all duration-200',
         isLoading && 'opacity-60',
         className
@@ -41,12 +41,12 @@ export function VideoListItem({
       </span>
 
       {/* 썸네일 */}
-      <div className="relative w-[120px] h-[68px] rounded-lg overflow-hidden bg-soft-gray shrink-0">
+      <div className="relative w-20 sm:w-[120px] h-[45px] sm:h-[68px] rounded-lg overflow-hidden bg-soft-gray shrink-0">
         <Image
           src={video.thumbnailUrl}
           alt={video.title}
           fill
-          sizes="120px"
+          sizes="(max-width: 640px) 80px, 120px"
           className="object-cover"
         />
         {/* 재생시간 */}
@@ -57,10 +57,10 @@ export function VideoListItem({
 
       {/* 정보 */}
       <div className="flex-1 min-w-0">
-        <h3 className="text-sm font-medium text-warm-black line-clamp-2 leading-snug">
+        <h3 className="text-xs sm:text-sm font-medium text-warm-black line-clamp-1 sm:line-clamp-2 leading-snug">
           {video.title}
         </h3>
-        <p className="text-xs text-mist-gray mt-1 truncate">
+        <p className="text-xs text-mist-gray mt-0.5 sm:mt-1 truncate">
           {video.channelTitle}
         </p>
       </div>
@@ -70,9 +70,10 @@ export function VideoListItem({
         onClick={() => onRemove(video.videoId)}
         disabled={isLoading}
         className={cn(
-          'p-2 text-mist-gray hover:text-red-500 hover:bg-red-50 rounded-lg',
-          'transition-colors shrink-0',
+          'p-2.5 text-mist-gray hover:text-red-500 hover:bg-red-50 rounded-lg',
+          'transition-colors shrink-0 min-w-[44px] min-h-[44px]',
           'focus:outline-none focus:ring-2 focus:ring-red-500/20',
+          'flex items-center justify-center',
           isLoading && 'cursor-not-allowed'
         )}
         aria-label={`${video.title} 삭제`}

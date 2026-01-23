@@ -65,10 +65,10 @@ export function BulkPasteModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="여러 개 한번에 붙여넣기"
-      size="lg"
+      size="xl"
     >
-      <div className="space-y-4">
-        <p className="text-sm text-mist-gray">
+      <div className="space-y-3 sm:space-y-4">
+        <p className="text-xs sm:text-sm text-mist-gray">
           YouTube URL을 여러 개 붙여넣어주세요. (한 줄에 하나씩, 최대 {availableSlots}개 추가 가능)
         </p>
 
@@ -81,15 +81,15 @@ export function BulkPasteModal({
               setResult(null);
             }}
             placeholder={`https://youtube.com/watch?v=VIDEO_ID_1\nhttps://youtube.com/watch?v=VIDEO_ID_2\nhttps://youtu.be/VIDEO_ID_3\n...`}
-            className="w-full h-64 px-4 py-3 rounded-xl border-2 border-soft-gray bg-cream-white
+            className="w-full h-48 sm:h-64 px-3 sm:px-4 py-2 sm:py-3 rounded-xl border-2 border-soft-gray bg-cream-white
                        focus:border-forest-green focus:outline-none resize-none
-                       placeholder:text-mist-gray text-sm font-mono"
+                       placeholder:text-mist-gray text-xs sm:text-sm font-mono"
             disabled={isSubmitting}
           />
         </div>
 
         {/* URL 감지 결과 */}
-        <div className="flex items-center justify-between text-sm">
+        <div className="flex items-center justify-between text-xs sm:text-sm">
           <span className="text-mist-gray">
             {urlCount > 0 ? (
               <>
@@ -108,15 +108,15 @@ export function BulkPasteModal({
 
         {/* 결과 메시지 */}
         {result && (
-          <div className="p-4 rounded-xl bg-soft-gray/50">
+          <div className="p-3 sm:p-4 rounded-xl bg-soft-gray/50">
             {result.success > 0 && (
-              <p className="text-sm text-forest-green flex items-center gap-2">
+              <p className="text-xs sm:text-sm text-forest-green flex items-center gap-2">
                 <SuccessIcon />
                 {result.success}개 영상이 추가되었습니다
               </p>
             )}
             {result.failed > 0 && (
-              <p className="text-sm text-sunset-orange flex items-center gap-2 mt-1">
+              <p className="text-xs sm:text-sm text-sunset-orange flex items-center gap-2 mt-1">
                 <WarningIcon />
                 {result.failed}개 영상은 추가하지 못했습니다 (중복 또는 접근 불가)
               </p>
@@ -125,8 +125,8 @@ export function BulkPasteModal({
         )}
 
         {/* 팁 */}
-        <div className="p-4 rounded-xl bg-sky-blue/10 border border-sky-blue/20">
-          <p className="text-sm text-warm-black flex items-start gap-2">
+        <div className="p-3 sm:p-4 rounded-xl bg-sky-blue/10 border border-sky-blue/20">
+          <p className="text-xs sm:text-sm text-warm-black flex items-start gap-2">
             <span className="text-sky-blue shrink-0">💡</span>
             <span>
               YouTube 시청 기록에서 여러 영상의 URL을 복사해서 한 번에 붙여넣으세요.
@@ -136,14 +136,20 @@ export function BulkPasteModal({
         </div>
       </div>
 
-      <ModalFooter>
-        <Button variant="secondary" onClick={handleClose} disabled={isSubmitting}>
+      <ModalFooter className="flex-col sm:flex-row gap-2 sm:gap-3">
+        <Button 
+          variant="secondary" 
+          onClick={handleClose} 
+          disabled={isSubmitting}
+          className="w-full sm:w-auto order-2 sm:order-1"
+        >
           취소
         </Button>
         <Button
           onClick={handleSubmit}
           disabled={urlCount === 0 || isSubmitting}
           isLoading={isSubmitting}
+          className="w-full sm:w-auto order-1 sm:order-2"
         >
           {urlCount > 0 ? `${Math.min(urlCount, availableSlots)}개 URL 추가` : 'URL 추가'}
         </Button>

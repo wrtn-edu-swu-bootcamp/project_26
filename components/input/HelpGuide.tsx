@@ -165,11 +165,11 @@ function TipSection() {
       <ul className="space-y-2 text-sm text-mist-gray">
         <li className="flex items-start gap-2">
           <span className="text-sky-blue">•</span>
-          <span>시청 기록이 안 보인다면? 설정에서 <strong className="text-warm-black">"시청 기록 사용"</strong>을 활성화하세요</span>
+          <span>시청 기록이 안 보인다면? 설정에서 <strong className="text-warm-black">&ldquo;시청 기록 사용&rdquo;</strong>을 활성화하세요</span>
         </li>
         <li className="flex items-start gap-2">
           <span className="text-sky-blue">•</span>
-          <span>여러 개를 빠르게 입력하려면? <strong className="text-warm-black">"일괄 붙여넣기"</strong> 기능을 사용하세요</span>
+          <span>여러 개를 빠르게 입력하려면? <strong className="text-warm-black">&ldquo;일괄 붙여넣기&rdquo;</strong> 기능을 사용하세요</span>
         </li>
         <li className="flex items-start gap-2">
           <span className="text-sky-blue">•</span>

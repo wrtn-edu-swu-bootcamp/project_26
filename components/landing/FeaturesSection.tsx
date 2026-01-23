@@ -36,34 +36,34 @@ export function FeaturesSection() {
   ];
 
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 sm:py-16 md:py-20 lg:py-24">
       <div className="container-section">
-        <h2 className="section-title">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-warm-black text-center mb-4">
           YT Balance의{' '}
           <span className="text-forest-green">핵심 기능</span>
         </h2>
-        <p className="section-subtitle">
+        <p className="text-base sm:text-lg text-mist-gray text-center mb-8 sm:mb-12">
           단순 분석을 넘어 행동 변화를 이끌어내요
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
           {features.map((feature, index) => (
             <div
               key={index}
-              className={`bg-gradient-to-br ${feature.color} rounded-2xl p-6 border border-soft-gray/50 transition-all hover:shadow-hover hover:-translate-y-1`}
+              className={`bg-gradient-to-br ${feature.color} rounded-xl sm:rounded-2xl p-5 sm:p-6 border border-soft-gray/50 transition-all hover:shadow-hover hover:-translate-y-1`}
             >
-              <div className="text-4xl mb-4">{feature.icon}</div>
-              <h3 className="text-xl font-bold text-warm-black mb-2">
+              <div className="text-3xl sm:text-4xl mb-3 sm:mb-4">{feature.icon}</div>
+              <h3 className="text-lg sm:text-xl font-bold text-warm-black mb-2">
                 {feature.title}
               </h3>
-              <p className="text-mist-gray mb-4">{feature.description}</p>
-              <ul className="space-y-2">
+              <p className="text-sm sm:text-base text-mist-gray mb-3 sm:mb-4">{feature.description}</p>
+              <ul className="space-y-1.5 sm:space-y-2">
                 {feature.details.map((detail, detailIndex) => (
                   <li
                     key={detailIndex}
-                    className="flex items-center gap-2 text-sm text-warm-black"
+                    className="flex items-center gap-2 text-xs sm:text-sm text-warm-black"
                   >
-                    <span className="w-1.5 h-1.5 bg-forest-green rounded-full" />
+                    <span className="w-1.5 h-1.5 bg-forest-green rounded-full flex-shrink-0" />
                     {detail}
                   </li>
                 ))}

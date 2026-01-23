@@ -114,7 +114,7 @@ export async function analyzeVideosWithGemini(videos: VideoMetadata[]): Promise<
       console.error('Gemini response validation failed:', parseResult.error);
       // 폴백: 기본 분류 반환
       return videos.map((video) => ({
-        videoId: video.videoId,
+        ...video,
         topic: 'entertainment' as const,
         perspective: 'neutral' as const,
         type: isShortForm(video.duration) ? 'shortForm' as const : 'longForm' as const,
@@ -131,7 +131,7 @@ export async function analyzeVideosWithGemini(videos: VideoMetadata[]): Promise<
       const analysis = analysisMap.get(video.videoId);
       if (analysis) {
         return {
-          videoId: analysis.videoId,
+          ...video,
           topic: analysis.topic,
           perspective: analysis.perspective,
           type: analysis.type,
@@ -140,7 +140,7 @@ export async function analyzeVideosWithGemini(videos: VideoMetadata[]): Promise<
       }
       // 누락된 영상에 대한 기본 분류
       return {
-        videoId: video.videoId,
+        ...video,
         topic: 'entertainment',
         perspective: 'neutral',
         type: isShortForm(video.duration) ? 'shortForm' : 'longForm',

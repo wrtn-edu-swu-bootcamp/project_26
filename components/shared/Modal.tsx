@@ -21,9 +21,9 @@ interface ModalProps {
 const sizeStyles = {
   sm: 'max-w-sm',
   md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-xl',
-  full: 'max-w-4xl',
+  lg: 'max-w-lg sm:max-w-xl',
+  xl: 'max-w-full sm:max-w-2xl md:max-w-3xl',
+  full: 'max-w-full sm:max-w-4xl',
 };
 
 export function Modal({
@@ -72,8 +72,8 @@ export function Modal({
       {/* 모달 컨텐츠 */}
       <div
         className={cn(
-          'relative w-full mx-4 bg-cream-white rounded-2xl shadow-hover animate-slide-up',
-          'max-h-[90vh] overflow-hidden flex flex-col',
+          'relative w-full mx-2 sm:mx-4 bg-cream-white rounded-xl sm:rounded-2xl shadow-hover animate-slide-up',
+          'max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col',
           sizeStyles[size]
         )}
         role="dialog"
@@ -82,11 +82,11 @@ export function Modal({
       >
         {/* 헤더 */}
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between p-6 border-b border-soft-gray">
+          <div className="flex items-center justify-between p-4 sm:p-6 border-b border-soft-gray">
             {title && (
               <h2
                 id="modal-title"
-                className="text-xl font-bold text-warm-black"
+                className="text-lg sm:text-xl font-bold text-warm-black"
               >
                 {title}
               </h2>
@@ -94,7 +94,7 @@ export function Modal({
             {showCloseButton && (
               <button
                 onClick={onClose}
-                className="p-2 text-mist-gray hover:text-warm-black hover:bg-soft-gray/50 rounded-full transition-colors"
+                className="p-2 text-mist-gray hover:text-warm-black hover:bg-soft-gray/50 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                 aria-label="닫기"
               >
                 <svg
@@ -116,7 +116,7 @@ export function Modal({
         )}
 
         {/* 바디 */}
-        <div className="p-6 overflow-y-auto">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto">{children}</div>
       </div>
     </div>
   );
@@ -132,7 +132,7 @@ export function ModalFooter({ children, className }: ModalFooterProps) {
   return (
     <div
       className={cn(
-        'flex items-center justify-end gap-3 p-6 border-t border-soft-gray bg-soft-gray/30',
+        'flex items-center justify-end gap-2 sm:gap-3 p-4 sm:p-6 border-t border-soft-gray bg-soft-gray/30',
         className
       )}
     >
