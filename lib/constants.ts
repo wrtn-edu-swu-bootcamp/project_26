@@ -23,7 +23,7 @@ export const API_CONFIG = {
     quotaPerVideo: 1, // videos.list 호출당
   },
   gemini: {
-    model: 'gemini-2.0-flash',
+    model: 'gemini-2.5-flash', // 2026년 최신 무료 티어 지원 모델
     maxTokens: 8192,
     temperature: 0.3,
   },

@@ -15,6 +15,11 @@ function getGeminiClient() {
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not configured');
   }
+  
+  // 디버깅: API 키 로드 확인
+  console.log('Gemini API Key loaded:', apiKey ? `${apiKey.substring(0, 10)}...` : 'NOT FOUND');
+  console.log('Using model:', API_CONFIG.gemini.model);
+  
   return new GoogleGenerativeAI(apiKey);
 }
 
@@ -149,6 +154,39 @@ export async function analyzeVideosWithGemini(videos: VideoMetadata[]): Promise<
     });
   } catch (error) {
     console.error('Gemini API error:', error);
+    
+    // 할당량 초과 에러 처리
+    if (error && typeof error === 'object') {
+      const apiError = error as any;
+      
+      // 429 Too Many Requests 에러
+      if (apiError.status === 429 || apiError.message?.includes('quota') || apiError.message?.includes('429')) {
+        const retryAfter = apiError.retryDelay || apiError.errorDetails?.[0]?.retryDelay || 60;
+        const errorMessage = apiError.message || '';
+        
+        // 할당량이 0인 경우 (무료 티어 미활성화 또는 키 문제)
+        if (errorMessage.includes('limit: 0')) {
+          throw new Error(
+            'Gemini API 무료 티어 할당량이 설정되지 않았습니다.\n\n' +
+            '해결 방법:\n' +
+            '1. Google Cloud Console (https://console.cloud.google.com/) 접속\n' +
+            '2. 프로젝트 선택 → "API 및 서비스" > "라이브러리"\n' +
+            '3. "Generative Language API" 검색 후 "사용 설정" 클릭\n' +
+            '4. "API 및 서비스" > "할당량"에서 무료 티어 할당량 확인\n' +
+            '5. 또는 Google AI Studio (https://aistudio.google.com/)에서 새 프로젝트 생성 후 API 키 재발급'
+          );
+        }
+        
+        // 일반적인 할당량 초과
+        throw new Error(`Gemini API 할당량이 초과되었습니다. 약 ${Math.ceil(retryAfter)}초 후 다시 시도해주세요.`);
+      }
+      
+      // API 키 관련 에러
+      if (apiError.message?.includes('API key') || apiError.message?.includes('authentication')) {
+        throw new Error('Gemini API 키가 유효하지 않습니다. .env.local 파일의 GEMINI_API_KEY를 확인해주세요.');
+      }
+    }
+    
     throw new Error('영상 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
   }
 }

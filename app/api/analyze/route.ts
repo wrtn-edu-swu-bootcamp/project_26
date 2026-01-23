@@ -71,29 +71,59 @@ export async function POST(
     
     // Gemini API 에러 처리
     if (error instanceof Error) {
-      if (error.message.includes('quota') || error.message.includes('rate')) {
+      // 할당량 초과 에러
+      if (error.message.includes('quota') || error.message.includes('rate') || error.message.includes('할당량')) {
         return NextResponse.json(
           {
             success: false,
             error: {
               code: 'API_QUOTA_EXCEEDED',
-              message: 'API 할당량이 초과되었습니다. 잠시 후 다시 시도해주세요.',
+              message: error.message || 'API 할당량이 초과되었습니다. 잠시 후 다시 시도해주세요.',
             },
           },
           { status: 429 }
         );
       }
 
+      // API 키 에러
+      if (error.message.includes('API key') || error.message.includes('authentication') || error.message.includes('GEMINI_API_KEY')) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: 'INVALID_API_KEY',
+              message: error.message || 'Gemini API 키가 유효하지 않습니다.',
+            },
+          },
+          { status: 401 }
+        );
+      }
+
+      // 타임아웃 에러
       if (error.message.includes('timeout')) {
         return NextResponse.json(
           {
             success: false,
             error: {
-              code: 'GEMINI_API_ERROR',
+              code: 'GEMINI_API_TIMEOUT',
               message: '분석 시간이 초과되었습니다. 다시 시도해주세요.',
             },
           },
           { status: 504 }
+        );
+      }
+
+      // 기타 Gemini API 에러 - 에러 메시지 그대로 전달
+      if (error.message.includes('Gemini') || error.message.includes('영상 분석')) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: 'GEMINI_API_ERROR',
+              message: error.message,
+            },
+          },
+          { status: 503 }
         );
       }
     }
